@@ -3,7 +3,14 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) +
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.2] - 2026-11-04
+
+### Changed
+
+- **Bundles task-clock v0.4.1.** Its config files (`config.toml` and the
+  `tasks.d` files) are now read by nlink-jp/toml instead of the third-party
+  `BurntSushi/toml`; they read as before, unknown keys still refused with the
+  CLI's own message. See the CLI's CHANGELOG.
 
 ### Fixed
 
