@@ -30,6 +30,7 @@ Sources/TaskClockGUICore/    # 純関数層（テスト対象）
   Models.swift               #   CLI --json の decode（open-set・欠損許容）
   StateMapping.swift         #   表示状態写像・メニューバー集約・時間整形
   BannerState.swift          #   バナーの二系統（poll の問題 / action の返事）
+  ClickAway.swift            #   外側クリックと項目自身のクリックの判別
   PopoverLayout.swift        #   ポップオーバー高さ（floor/cap）
   SingleInstance.swift       #   単一インスタンス判定（status-lens から移植）
   BinaryResolution.swift     #   CLI バイナリ解決順（bundled が信頼アンカー）
@@ -95,6 +96,14 @@ Tests/TaskClockGUICoreTests/ # decode fixture / 状態写像 / レイアウト /
   global+local マウスモニタで自前クローズ（status-lens 移植; local は
   status button の window を除外しないと close→再 open で閉じられなくなる。
   NSEvent は非 Sendable — window を先に取り出してから assumeIsolated）。
+- **外側クリックで閉じる処理は必ず `closeByClick()`（Core の `ClickAway`）を通す** —
+  macOS は項目自身のクリックを、項目の action より先に「ほかのアプリでの
+  クリック」（global モニタ）や resign として知らせることがある。位置を見ずに
+  閉じると、続く togglePanel が「閉じている」と見て開き直す（実機で確認
+  2026-12-23）。local モニタの window 比較では防げない。ポインタが項目の枠内なら
+  閉じずに action に任せ、枠の分からない別ディスプレイの項目は、閉じた直後
+  0.4 秒の action を同じクリックとみなして開かない。合成クリックでは再現
+  しないので、ここを触ったら実機で「もう一度押すと閉じたまま」を確かめる。
 - タスク行の HStack: テキスト側は `frame(maxWidth:.infinity)` + truncate、
   コントロール側は `fixedSize()+layoutPriority(1)` — 長い状態文でボタンが
   押し出される回帰を防ぐ組。片方だけでは効かない。

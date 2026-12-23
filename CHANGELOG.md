@@ -3,6 +3,14 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) +
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Clicking the menu-bar icon while the panel is open now closes it. macOS can
+  report that click as one in another app before the icon's own action runs, so
+  the panel closed and the action opened it again at once.
+
 ## [0.5.2] - 2026-11-04
 
 ### Changed

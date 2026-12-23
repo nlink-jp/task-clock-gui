@@ -36,6 +36,7 @@ final class AppController: NSObject, NSApplicationDelegate, ObservableObject {
     private var cancellable: AnyCancellable?
     private var lastShownAt = Date.distantPast
     private var clickMonitors: [Any] = []
+    private var clickAway = ClickAway()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -70,7 +71,7 @@ final class AppController: NSObject, NSApplicationDelegate, ObservableObject {
     /// panel right after it opens.
     func applicationDidResignActive(_ notification: Notification) {
         if Date().timeIntervalSince(lastShownAt) < 0.5 { return }
-        hidePanel()
+        closeByClick()
     }
 
     private func renderStatusButton() {
@@ -89,7 +90,7 @@ final class AppController: NSObject, NSApplicationDelegate, ObservableObject {
         let p = ensurePanel()
         if p.isVisible {
             hidePanel()
-        } else {
+        } else if !clickAway.isSameClick(at: ProcessInfo.processInfo.systemUptime) {
             showPanel()
         }
     }
@@ -122,6 +123,18 @@ final class AppController: NSObject, NSApplicationDelegate, ObservableObject {
         model.popoverClosed()
     }
 
+    /// A click or a loss of focus reported by macOS, which may be the press on
+    /// the status item itself: that one is left to togglePanel (ClickAway).
+    private func closeByClick() {
+        guard let panel, panel.isVisible,
+              clickAway.closes(
+                  at: ProcessInfo.processInfo.systemUptime,
+                  pointer: NSEvent.mouseLocation,
+                  item: statusItem?.button?.window?.frame)
+        else { return }
+        hidePanel()
+    }
+
     /// Click-away close. `applicationDidResignActive` alone is not enough:
     /// the panel is `.nonactivatingPanel`, so the app may never have been
     /// active in the first place — clicking the desktop or another app
@@ -134,7 +147,7 @@ final class AppController: NSObject, NSApplicationDelegate, ObservableObject {
         let events: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown]
         let global = NSEvent.addGlobalMonitorForEvents(matching: events) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.hidePanel()
+                self?.closeByClick()
             }
         }
         let local = NSEvent.addLocalMonitorForEvents(matching: events) { [weak self] event in
@@ -147,7 +160,7 @@ final class AppController: NSObject, NSApplicationDelegate, ObservableObject {
                 // The status item button toggles the panel itself; closing
                 // here too would make its click close-then-reopen.
                 if window === self.statusItem?.button?.window { return }
-                self.hidePanel()
+                self.closeByClick()
             }
             return event
         }
