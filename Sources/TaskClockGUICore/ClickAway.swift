@@ -15,11 +15,14 @@ public struct ClickAway: Sendable {
 
     /// Whether a click reported at `now` (monotonic seconds) closes the panel.
     /// `pointer` and `item` are in screen coordinates; `item` is nil when the
-    /// status item's place is unknown.
-    public mutating func closes(at now: Double, pointer: CGPoint, item: CGRect?) -> Bool {
+    /// status item's place is unknown. A right click on the item runs no
+    /// action, so nothing else would close the panel: it closes here.
+    public mutating func closes(
+        at now: Double, pointer: CGPoint, item: CGRect?, rightClick: Bool = false
+    ) -> Bool {
         // One point wider: the item's upper edge is the screen's, which the
         // pointer can reach and `contains` excludes.
-        if let item, item.insetBy(dx: -1, dy: -1).contains(pointer) { return false }
+        if !rightClick, let item, item.insetBy(dx: -1, dy: -1).contains(pointer) { return false }
         closedAt = now
         return true
     }

@@ -3,7 +3,16 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) +
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- A right click on the menu-bar icon closes the open panel again, as it did
+  before 0.5.3.
+
 ## [0.5.3] - 2026-12-23
+
+Tagged but not released; its fix ships in the next version.
 
 ### Fixed
 

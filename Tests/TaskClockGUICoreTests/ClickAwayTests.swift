@@ -14,6 +14,13 @@ final class ClickAwayTests: XCTestCase {
         XCTAssertFalse(c.isSameClick(at: 1), "the action closes; it must not be held back")
     }
 
+    func testARightClickOnTheItemCloses() {
+        // The item's action does not run for it: nobody else would close.
+        var c = ClickAway()
+        let closes = c.closes(at: 1, pointer: CGPoint(x: 120, y: 1010), item: item, rightClick: true)
+        XCTAssertTrue(closes)
+    }
+
     func testAClickElsewhereCloses() {
         var c = ClickAway()
         let below = c.closes(at: 10, pointer: CGPoint(x: 120, y: 900), item: item)

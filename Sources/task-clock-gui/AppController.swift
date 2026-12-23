@@ -125,12 +125,13 @@ final class AppController: NSObject, NSApplicationDelegate, ObservableObject {
 
     /// A click or a loss of focus reported by macOS, which may be the press on
     /// the status item itself: that one is left to togglePanel (ClickAway).
-    private func closeByClick() {
+    private func closeByClick(rightClick: Bool = false) {
         guard let panel, panel.isVisible,
               clickAway.closes(
                   at: ProcessInfo.processInfo.systemUptime,
                   pointer: NSEvent.mouseLocation,
-                  item: statusItem?.button?.window?.frame)
+                  item: statusItem?.button?.window?.frame,
+                  rightClick: rightClick)
         else { return }
         hidePanel()
     }
@@ -145,22 +146,24 @@ final class AppController: NSObject, NSApplicationDelegate, ObservableObject {
     private func installClickMonitors() {
         removeClickMonitors()
         let events: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown]
-        let global = NSEvent.addGlobalMonitorForEvents(matching: events) { [weak self] _ in
+        let global = NSEvent.addGlobalMonitorForEvents(matching: events) { [weak self] event in
+            let rightClick = event.type == .rightMouseDown
             MainActor.assumeIsolated {
-                self?.closeByClick()
+                self?.closeByClick(rightClick: rightClick)
             }
         }
         let local = NSEvent.addLocalMonitorForEvents(matching: events) { [weak self] event in
             // NSEvent is not Sendable: extract what we need before hopping
             // into the isolated closure, and return the event outside it.
             let window = event.window
+            let rightClick = event.type == .rightMouseDown
             MainActor.assumeIsolated {
                 guard let self, let panel = self.panel, panel.isVisible else { return }
                 if window === panel { return } // clicks inside stay inside
-                // The status item button toggles the panel itself; closing
-                // here too would make its click close-then-reopen.
-                if window === self.statusItem?.button?.window { return }
-                self.closeByClick()
+                // The status item button toggles the panel itself on a left
+                // click; closing here too would close-then-reopen.
+                if !rightClick, window === self.statusItem?.button?.window { return }
+                self.closeByClick(rightClick: rightClick)
             }
             return event
         }

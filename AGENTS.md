@@ -102,7 +102,8 @@ Tests/TaskClockGUICoreTests/ # decode fixture / 状態写像 / レイアウト /
   閉じると、続く togglePanel が「閉じている」と見て開き直す（実機で確認
   2026-12-23）。local モニタの window 比較では防げない。ポインタが項目の枠内なら
   閉じずに action に任せ、枠の分からない別ディスプレイの項目は、閉じた直後
-  0.4 秒の action を同じクリックとみなして開かない。合成クリックでは再現
+  0.4 秒の action を同じクリックとみなして開かない。項目の action は左クリックで
+  しか走らないので、右クリックは項目の上でも閉じる（任せると誰も閉じない）。合成クリックでは再現
   しないので、ここを触ったら実機で「もう一度押すと閉じたまま」を確かめる。
 - タスク行の HStack: テキスト側は `frame(maxWidth:.infinity)` + truncate、
   コントロール側は `fixedSize()+layoutPriority(1)` — 長い状態文でボタンが
