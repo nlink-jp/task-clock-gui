@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) +
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-31
+
 ### Fixed
 
 - Release archives no longer contain the absolute paths of the machine that built
