@@ -10,6 +10,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) +
 - Release archives no longer contain the absolute paths of the machine that built
   them (`strip -S` before signing), and `make verify-release` refuses an
   archive that does.
+- The bundled `task-clock` CLI is v0.4.2, built with Go 1.27.5 (it was
+  v0.4.1). The one inside v0.5.4 was built with Go 1.27.3, whose standard
+  library has GO-2026-6859, GO-2026-7038, GO-2026-7049, GO-2026-7051 and
+  GO-2026-7052.
 
 ## [0.5.4] - 2026-12-23
 
