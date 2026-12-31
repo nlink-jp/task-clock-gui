@@ -3,6 +3,14 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) +
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Release archives no longer contain the absolute paths of the machine that built
+  them (`strip -S` before signing), and `make verify-release` refuses an
+  archive that does.
+
 ## [0.5.4] - 2026-12-23
 
 ### Fixed

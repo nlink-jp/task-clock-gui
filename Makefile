@@ -75,6 +75,8 @@ build-app: build
 	@mkdir -p $(APP_BUNDLE)/Contents/MacOS $(APP_BUNDLE)/Contents/Resources
 	@cp $(BUILD_DIR)/$(APP_NAME) $(APP_BUNDLE)/Contents/MacOS/ 2>/dev/null || \
 		cp $(BUILD_DIR)/$(NAME) $(APP_BUNDLE)/Contents/MacOS/$(APP_NAME)
+	@# The debug map names every object file by its path on this machine.
+	@strip -S $(APP_BUNDLE)/Contents/MacOS/$(APP_NAME)
 	@cp "$(CLI_BIN)" $(APP_BUNDLE)/Contents/Resources/task-clock
 	@sed 's/$${VERSION}/$(VERSION)/g; s/$${BUNDLE_ID}/$(BUNDLE_ID)/g; s/$${APP_NAME}/$(APP_NAME)/g' \
 		Info.plist > $(APP_BUNDLE)/Contents/Info.plist
@@ -118,6 +120,7 @@ verify-release:
 			echo "verify-release: FAIL — linked SDK is $$sdk, expected $(MACOS_SDK)."; \
 			echo "  macOS draws an app linked against an old SDK with the previous window chrome."; \
 			exit 1; }
+	@scripts/verify-build-paths.py "$(DIST_DIR)" "$(VERSION)"
 	@echo "verify-release: OK ($(VERSION) — marker present, ticket stapled, linked against SDK $(MACOS_SDK))"
 
 ## test: run the unit test suite
